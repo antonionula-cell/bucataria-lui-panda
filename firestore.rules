@@ -22,7 +22,7 @@ service cloud.firestore {
     // Useri — fiecare isi citeste/scrie propriul doc, admin poate tot.
     // Userul nu-si poate schimba rolul, Premium, emailul, numele (trece prin /api/panda-name)
     // sau cate planuri Panda Fit are pe saptamana (il stabileste adminul).
-    // Limitele AI (aiSearches, aiRetete) le numara doar /api/gemini; adminul le poate reseta.
+    // Limitele AI (aiSearches, aiRetete, aiPoze) le numara doar serverul; adminul le poate reseta.
     match /users/{userId} {
       allow read: if isSelf(userId);
       allow create, update: if isSelf(userId)
@@ -32,6 +32,7 @@ service cloud.firestore {
         && after('fitPlanuri', null) == before('fitPlanuri', null)
         && after('aiSearches', null) == before('aiSearches', null)
         && after('aiRetete', null) == before('aiRetete', null)
+        && after('aiPoze', null) == before('aiPoze', null)
         && after('email', request.auth.token.email) == request.auth.token.email;
       allow read, write: if isAdmin();
     }

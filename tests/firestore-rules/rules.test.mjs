@@ -25,6 +25,7 @@ const cases = [
   ['user isi schimba emailul', 'DENY', U, 'merge', 'users/u1', { email: 'alt@x.ro' }, base],
   ['user isi reseteaza limita de cautari AI', 'DENY', U, 'merge', 'users/u1', { aiSearches: { count: 0 } }, { ...base, aiSearches: { count: 9 } }],
   ['user isi reseteaza limita de retete AI', 'DENY', U, 'merge', 'users/u1', { aiRetete: { count: 0 } }, { ...base, aiRetete: { count: 19 } }],
+  ['user isi reseteaza limita de poze AI', 'DENY', U, 'merge', 'users/u1', { aiPoze: { count: 0 } }, { ...base, aiPoze: { count: 5 } }],
   ['user isi sterge limita de cautari AI', 'DENY', U, 'set', 'users/u1', base, { ...base, aiSearches: { count: 9 } }],
   ['user salveaza o reteta cu limita neschimbata', 'ALLOW', U, 'merge', 'users/u1', { savedRecipes: ['cookies'] }, { ...base, aiSearches: { count: 9 } }],
   ['adminul reseteaza limita AI', 'ALLOW', A, 'merge', 'users/u1', { aiSearches: { count: 0, resetAt: null } }, { ...base, aiSearches: { count: 9 } }],
