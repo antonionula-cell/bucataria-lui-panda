@@ -12,7 +12,7 @@ Format:
 - Verificat local: 26 de verificari pe functiile compilate CommonJS, in emulatoarele Firebase, cu Gemini si Resend simulate; reguli 64/64; pagina se incarca fara erori. Netestat: cu un cont real, pe Vercel.
 - **Ordinea la publicare: intai merge + deploy, apoi `firestore.rules` in consola.** Invers, cautarea AI din versiunea veche a site-ului se opreste.
 - Fisiere: `panda-site/api/_email.js`, `panda-site/api/notify.js`, `panda-site/api/gemini.js`, `panda-site/api/propose.js`, `panda-site/index.html`, `panda-site/sw.js`, `firestore.rules`, `tests/firestore-rules/rules.test.mjs`, `SPRINTS/*`, `CLAUDE.md`, `LATEST_CHANGES.md`
-- Stare: pe branch, nu e in `main`; regulile NU sunt publicate
+- Stare: in `main` (merge 2026-12-23 10:53, live); regulile NU sunt publicate inca
 
 ## 2026-11-14 23:36 — Fix 2: API-urile Panda Fit merg in productie
 - Cine: Claude (laptop), la cererea lui Antonio
