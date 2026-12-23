@@ -58,6 +58,7 @@ export default async function handler(req, res) {
       db.recursiveDelete(db.collection('health').doc(uid)),
       ...fitPlans.docs.map(d => d.ref.delete()),
       db.collection('fitUsage').doc(uid).delete(),
+      db.collection('limite').doc('reset-' + uid).delete(),
       db.collection('users').doc(uid).delete()
     ];
     await Promise.all(writes);

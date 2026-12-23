@@ -5591,13 +5591,9 @@ window.submitForgotPassword = async function() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    const data = await resp.json();
-    if (data.message === 'google_user') {
-      err.style.color = 'var(--red)';
-      err.textContent = 'Contul tau foloseste Google Sign-In. Reseteaza parola din contul Google.';
-    } else {
-      err.textContent = '✓ Email trimis! Verifica inbox-ul (si spam-ul, ca Panda e timid).';
-    }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    // Acelasi mesaj pentru orice adresa: nu spunem daca exista cont
+    err.textContent = 'Daca exista un cont cu adresa asta, emailul e pe drum. Verifica si in spam; Panda e timid.';
   } catch(e) {
     // Fallback la Firebase daca API-ul nu e disponibil
     try {
