@@ -5,6 +5,13 @@ Jurnalul tuturor modificarilor din repo. Cea mai noua intrare sta sus. Ora e ora
 Format:
 
 ```
+## 2026-12-23 11:19 — Regulile Firestore se publica din script
+- Cine: Claude (laptop), la cererea lui Antonio
+- Branch: `publica-reguli`
+- Ce s-a facut: `scripts/publica-reguli.mjs`, adaptat dupa cel de la CeJucam: valideaza regulile la Firebase, le publica si le citeste inapoi, cu login-ul `gcloud` al lui Antonio. Folosit pentru regulile din `securitate-api` (userul nu-si mai poate schimba `aiSearches` si `aiRetete`): publicat ruleset `0c09ce72-3d2e-4765-b6f2-77583f3a316d`. Rollback: `5188d641-e38a-472b-800f-9caf1a26d226`.
+- Fisiere: `scripts/publica-reguli.mjs`, `firestore.rules` (doar comentariul), `CLAUDE.md`, `LATEST_CHANGES.md`
+- Stare: in `main`; regulile sunt live
+
 ## 2026-12-23 10:47 — Securitate: /api/notify si /api/gemini inchise
 - Cine: Claude (laptop), la cererea lui Antonio
 - Branch: `securitate-api`
@@ -12,7 +19,7 @@ Format:
 - Verificat local: 26 de verificari pe functiile compilate CommonJS, in emulatoarele Firebase, cu Gemini si Resend simulate; reguli 64/64; pagina se incarca fara erori. Netestat: cu un cont real, pe Vercel.
 - **Ordinea la publicare: intai merge + deploy, apoi `firestore.rules` in consola.** Invers, cautarea AI din versiunea veche a site-ului se opreste.
 - Fisiere: `panda-site/api/_email.js`, `panda-site/api/notify.js`, `panda-site/api/gemini.js`, `panda-site/api/propose.js`, `panda-site/index.html`, `panda-site/sw.js`, `firestore.rules`, `tests/firestore-rules/rules.test.mjs`, `SPRINTS/*`, `CLAUDE.md`, `LATEST_CHANGES.md`
-- Stare: in `main` (merge 2026-12-23 10:53, live); regulile NU sunt publicate inca
+- Stare: in `main` (merge 2026-12-23 10:53, live); regulile publicate la 2026-12-23 11:19
 
 ## 2026-11-14 23:36 — Fix 2: API-urile Panda Fit merg in productie
 - Cine: Claude (laptop), la cererea lui Antonio
