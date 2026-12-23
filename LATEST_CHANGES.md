@@ -5,6 +5,13 @@ Jurnalul tuturor modificarilor din repo. Cea mai noua intrare sta sus. Ora e ora
 Format:
 
 ```
+## 2026-12-23 18:18 — Regula: merge fara intrebare
+- Cine: Claude (laptop), la cererea lui Antonio
+- Branch: `regula-merge`
+- Ce s-a facut: `CLAUDE.md`, punctul 5 din flux: merge in `main` fara sa mai fie intrebat Antonio, dupa ce verificarile trec. Regulile Firestore din `frigider-si-valori` publicate: ruleset `58cdfc30-06be-42e1-a522-01acc1f5dc2d` (rollback: `0c09ce72-3d2e-4765-b6f2-77583f3a316d`).
+- Fisiere: `CLAUDE.md`, `LATEST_CHANGES.md`
+- Stare: in `main`
+
 ## 2026-12-23 18:17 — Poza cu frigiderul + valori nutritionale pe retete
 - Cine: Claude (laptop), la cererea lui Antonio
 - Branch: `frigider-si-valori`
