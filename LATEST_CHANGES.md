@@ -5,6 +5,20 @@ Jurnalul tuturor modificarilor din repo. Cea mai noua intrare sta sus. Ora e ora
 Format:
 
 ```
+## 2026-12-23 18:17 — Poza cu frigiderul + valori nutritionale pe retete
+- Cine: Claude (laptop), la cererea lui Antonio
+- Branch: `frigider-si-valori`
+- Ce s-a facut:
+  - **Poza cu frigiderul**: buton in „Ce avem in casa”. Poza se micsoreaza in browser, `api/frigider.js` o trimite la Gemini, care intoarce doar lista de alimente (curatata pe server); pagina bifeaza butoanele potrivite, pune restul la „Alte ingrediente”, iar „Ce pot gati cu astea?” porneste cautarea. Cont cu email verificat, 5 poze pe 24h (`users.aiPoze`), poza nu se salveaza. Numaratoarea limitelor e mutata in `api/_limite.js`.
+  - **Valori nutritionale** pe toate cele 22 de retete statice, calculate din ingrediente (`fit/retete.js`) si scrise in pagina de `scripts/valori-retete.mjs`; un test pica daca raman in urma. Corectate cifrele scrise de mana care nu se potriveau cu ingredientele: brownies ~130 → ~110, muffin cups (ambele) ~130 → ~205, bagels 513 → ~625, triunghiuri ~220 → ~320 calorii. Cookies: „~3 cookies” → ~14 (720 g de aluat). 7 alimente noi in baza de date.
+  - **„Adauga in jurnal”** din reteta deschide `/fit` cu o portie completata; retetele apar si in lista de alimente din jurnal.
+  - **Email catre admin** la cererea unui plan, fara nume si fara tipul planului.
+  - Politica: poza cu frigiderul. Reguli: `aiPoze` blocat pentru user. O poza necitibila la „Propune reteta” da acum mesaj, nu mai ramane agatata. `sw.js` CACHE `panda-v32`.
+- Verificat local: 24 teste de calcul, 65/65 reguli, API-urile in emulatoare (Gemini si Resend simulate), fluxul pozei si al jurnalului in browser cu cont simulat, 375px. **Netestat: recunoasterea reala a unei poze de catre Gemini.**
+- La publicare: intai deploy, apoi `node scripts/publica-reguli.mjs`.
+- Fisiere: `panda-site/api/frigider.js`, `panda-site/api/_limite.js`, `panda-site/api/gemini.js`, `panda-site/api/fit-plan.js`, `panda-site/fit/*`, `panda-site/index.html`, `panda-site/sw.js`, `scripts/valori-retete.mjs`, `firestore.rules`, `tests/*`, `SPRINTS/sprint-nutritie.md`, `CLAUDE.md`, `LATEST_CHANGES.md`
+- Stare: pe branch, nu e in `main`; regulile NU sunt publicate
+
 ## 2026-12-23 17:43 — Curatenie: Netlify scos complet
 - Cine: Antonio (site-ul de pe Netlify), Claude (laptop) codul
 - Branch: `curatenie-netlify`

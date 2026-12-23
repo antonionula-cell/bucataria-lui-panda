@@ -2,8 +2,9 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-import { necesar, totaluri, valori, tendinta, ajustareCalorii, ACTIVITATI, AFECTIUNI, LIMITE } from './core.js';
+import { necesar, totaluri, valori, aliment, tendinta, ajustareCalorii, ACTIVITATI, AFECTIUNI, LIMITE } from './core.js';
 import { ALIMENTE, ALIMENTE_BY_ID } from './alimente.js';
+import { RETETE_ALIMENTE, RETETE_BY_ID } from './retete.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyDw3LHs13FEelNbj8Dr0aBACUkgRnA-gE0',
@@ -61,7 +62,8 @@ function seteaza(grup, v) {
 $('activitate').innerHTML = Object.entries(ACTIVITATI).map(([k, a]) => `<option value="${k}">${esc(a.nume)}</option>`).join('');
 $('activitate').value = 'usor';
 $('afectiuni').innerHTML = Object.entries(AFECTIUNI).map(([k, n]) => `<label class="chk"><input type="checkbox" value="${k}">${esc(n)}</label>`).join('');
-$('lista-alimente').innerHTML = ALIMENTE.map(a => `<option value="${esc(a.nume)}">`).join('');
+const DE_ALES = [...RETETE_ALIMENTE, ...ALIMENTE];
+$('lista-alimente').innerHTML = DE_ALES.map(a => `<option value="${esc(a.nume)}">`).join('');
 $('j-zi').value = azi();
 
 // ── Profilul din formular ──
@@ -136,7 +138,7 @@ function deblocheaza() {
   document.querySelectorAll('[data-lock]').forEach(x => { x.hidden = !!profil; });
   document.querySelectorAll('[data-unlock]').forEach(x => { x.hidden = !profil; });
   $('date').hidden = !profil;
-  if (profil) { incarcaJurnal(); incarcaGreutate(); incarcaPlanuri(); }
+  if (profil) { incarcaJurnal(); incarcaGreutate(); incarcaPlanuri(); alegeReteta(); }
 }
 
 // ── Jurnal ──
@@ -167,7 +169,7 @@ function deseneazaJurnal() {
     bara('Carbohidrati', m.c, pl.c, t.c, 'g'), bara('Grasimi', m.g, pl.g, t.g, 'g')
   ].join('') + '<p class="muted">Plin = mancat · hasurat = planificat</p>' : '';
   $('j-items').innerHTML = jurnal.map((it, i) => {
-    const a = ALIMENTE_BY_ID[it.id], v = valori(it.id, it.grame);
+    const a = aliment(it.id), v = valori(it.id, it.grame);
     if (!a || !v) return '';
     return `<li><span class="nm">${esc(a.nume)}</span>${it.tip === 'planificat' ? '<span class="pill plan">voi manca</span>' : ''}
       <input class="inp gr" type="number" min="1" max="3000" value="${it.grame}" data-i="${i}" aria-label="Grame"> g
@@ -192,7 +194,7 @@ function adaugaInJurnal(items) {
   return salveazaJurnal();
 }
 $('btn-j-add').addEventListener('click', async () => {
-  const a = ALIMENTE.find(x => x.nume.toLowerCase() === $('j-aliment').value.trim().toLowerCase());
+  const a = DE_ALES.find(x => x.nume.toLowerCase() === $('j-aliment').value.trim().toLowerCase());
   const g = parseInt($('j-grame').value, 10);
   if (!a) { $('j-err').textContent = 'Alege un aliment din lista.'; return; }
   if (!(g > 0 && g <= 3000)) { $('j-err').textContent = 'Gramele: intre 1 si 3000.'; return; }
@@ -201,7 +203,7 @@ $('btn-j-add').addEventListener('click', async () => {
   $('j-aliment').value = ''; $('j-grame').value = '';
 });
 $('j-aliment').addEventListener('change', () => {
-  const a = ALIMENTE.find(x => x.nume.toLowerCase() === $('j-aliment').value.trim().toLowerCase());
+  const a = DE_ALES.find(x => x.nume.toLowerCase() === $('j-aliment').value.trim().toLowerCase());
   if (a?.u && !$('j-grame').value) $('j-grame').value = a.u.g;
 });
 $('btn-j-text').addEventListener('click', async () => {
@@ -221,6 +223,17 @@ $('btn-j-text').addEventListener('click', async () => {
     $('j-err').textContent = e.message;
   } finally { btn.disabled = false; }
 });
+
+// Venit din „Adauga in jurnal” (/fit?reteta=cookies): completam o portie, userul doar confirma
+function alegeReteta() {
+  const r = RETETE_BY_ID['reteta-' + new URLSearchParams(location.search).get('reteta')];
+  if (!r) return;
+  history.replaceState(null, '', location.pathname);
+  $('j-aliment').value = r.nume;
+  $('j-grame').value = r.u.g;
+  $('j-err').innerHTML = `<span class="ok">O portie are ~${r.u.g} g (ingredientele, inainte de gatit). Schimba gramele daca vrei, apoi apasa „Adauga”.</span>`;
+  $('jurnal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 // ── Greutate ──
 let cantariri = [];

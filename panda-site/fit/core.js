@@ -1,6 +1,7 @@
 // Panda Fit — calculele. Fara DOM si fara retea: acelasi cod ruleaza in pagina, pe server si in teste.
 // Regula: cifrele vin de aici si din alimente.js, niciodata din AI.
 import { ALIMENTE_BY_ID } from './alimente.js';
+import { RETETE_BY_ID } from './retete.js';
 
 export const ACTIVITATI = {
   sedentar: { nume: 'Sedentar (birou, putina miscare)', factor: 1.2 },
@@ -106,9 +107,12 @@ export function necesar(p, mod = 'normal') {
   };
 }
 
+// Un aliment din baza de date sau o reteta de-a lui Panda
+export const aliment = id => ALIMENTE_BY_ID[id] || RETETE_BY_ID[id];
+
 // Valorile unui aliment pentru o cantitate in grame
 export function valori(id, grame) {
-  const a = ALIMENTE_BY_ID[id];
+  const a = aliment(id);
   if (!a || !(grame > 0)) return null;
   const f = grame / 100;
   return { kcal: a.kcal * f, p: a.p * f, c: a.c * f, g: a.g * f };

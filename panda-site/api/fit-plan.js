@@ -1,4 +1,5 @@
 import admin from 'firebase-admin';
+import { ADMIN_INBOX, brandStyle, btn, trimiteEmail } from './_email.js';
 import { necesar, ajusteazaPlan } from '../fit/core.js';
 import { ALIMENTE } from '../fit/alimente.js';
 
@@ -71,6 +72,12 @@ async function cere(req, res, db, user) {
   const ref = await db.collection('fitPlans').add({
     uid: user.uid, nume: userDoc.get('name') || 'fara nume', mod, zile,
     status: 'cerut', creatLa: new Date().toISOString()
+  });
+  // Fara nume si fara tipul planului: datele din Panda Fit nu ajung in emailuri
+  await trimiteEmail({
+    to: ADMIN_INBOX,
+    subject: '🎋 Panda Fit: un plan asteapta aprobarea',
+    html: `<div style="${brandStyle}"><h2 style="color:#4E7C3F">Cineva a cerut un plan alimentar</h2><p>Il aprobi sau il respingi din Panda Fit, sectiunea Admin.</p>${btn('Deschide Panda Fit', 'https://bucatarialuipanda.ro/fit')}</div>`
   });
   return res.status(200).json({ id: ref.id, ramase: limita - recente.length - 1 });
 }

@@ -83,14 +83,14 @@ Ideea: userul isi pune greutatea, inaltimea, varsta si obiectivul, iar Panda ii 
 - [x] Ecran de consimtamant + profil (greutate, inaltime, varsta, sex, activitate, obiectiv)
 - [x] Calculator: necesar caloric si macro (formula in cod, cu teste)
 - [x] Limitele de siguranta in cod
-- [ ] Valori nutritionale pe toate cele 22 de retete statice + recalcul la portii
+- [x] Valori nutritionale pe toate cele 22 de retete statice, pe portie (2026-12-23, branch `frigider-si-valori`)
 - [x] Stergerea contului si exportul includ datele noi
 
 ### Faza 2 — Jurnal
 - [~] Baza de date cu alimente: 140 de alimente uzuale (valori medii USDA / etichete), de extins spre ~300
 - [x] Jurnal „mancat / planificat”, cu totaluri pe zi fata de tinta
 - [x] Intrare in text liber (AI extrage alimentele, valorile din baza de date)
-- [ ] „Adauga in jurnal” din retete
+- [x] „Adauga in jurnal” din retete (2026-12-23, branch `frigider-si-valori`)
 
 ### Faza 3 — Premium
 - [ ] Plata (sprint separat: Netopia/Stripe, webhook care pune `isPremium`, facturi)
@@ -106,10 +106,8 @@ Ideea: userul isi pune greutatea, inaltimea, varsta si obiectivul, iar Panda ii 
 
 ## Ramas dupa 2026-11-14
 
-- Valori nutritionale pe cele 22 de retete statice + „Adauga in jurnal” din reteta.
 - Baza de alimente extinsa (~300) si verificata.
 - Lista de cumparaturi, gatit in avans, plan pe buget, zi de antrenament.
-- Notificare pe email catre admin cand vine o cerere de plan (acum le vede doar in /fit).
 - Testat cap-coada pe preview cu un cont real: consimtamant, jurnal din text, greutate, cerere + aprobare plan, export, stergere.
 
 ## Intrebari deschise
