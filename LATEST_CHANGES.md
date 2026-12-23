@@ -10,7 +10,7 @@ Format:
 - Branch: `curatenie-netlify`
 - Ce s-a facut: Antonio a sters `bucataria-lui-panda.netlify.app`, unde functia Gemini raspundea inca fara login; verificat: 404 pe pagina si pe functie. Din repo sterse `panda-site/netlify/`, `panda-site/netlify.toml` si `PANDA_CONTEXT.md` (era deja doar o trimitere la `CLAUDE.md`). `sw.js`: exceptia pentru API-uri verifica `/api/` in loc de `/.netlify/`; fara internet, un apel la API primea `index.html` in loc de eroare. CACHE `panda-v31`.
 - Fisiere: `panda-site/netlify/`, `panda-site/netlify.toml`, `PANDA_CONTEXT.md` (sterse), `panda-site/sw.js`, `SPRINTS/sprint-telefon-1.md`, `LATEST_CHANGES.md`
-- Stare: pe branch, nu e in `main`
+- Stare: in `main` (merge 2026-12-23 17:46, live)
 
 ## 2026-12-23 11:26 — Securitate: /api/reset-password nu mai arata cine are cont
 - Cine: Claude (laptop), la cererea lui Antonio
