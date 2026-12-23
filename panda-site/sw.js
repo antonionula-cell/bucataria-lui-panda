@@ -1,5 +1,5 @@
 // 🐼 Bucataria lui Panda — Service Worker
-const CACHE = 'panda-v30';
+const CACHE = 'panda-v31';
 const STATIC = [
   '/',
   '/index.html',
@@ -26,8 +26,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
 
-  // API Netlify Functions & Firebase — intotdeauna network
-  if (url.pathname.includes('/.netlify/') ||
+  // API-urile proprii & Firebase — intotdeauna network
+  if (url.pathname.startsWith('/api/') ||
       url.hostname.includes('firebase') ||
       url.hostname.includes('googleapis') ||
       url.hostname.includes('ko-fi')) {
