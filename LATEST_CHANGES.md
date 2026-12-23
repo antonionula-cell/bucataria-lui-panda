@@ -5,6 +5,14 @@ Jurnalul tuturor modificarilor din repo. Cea mai noua intrare sta sus. Ora e ora
 Format:
 
 ```
+## 2026-12-23 11:26 — Securitate: /api/reset-password nu mai arata cine are cont
+- Cine: Claude (laptop), la cererea lui Antonio
+- Branch: `reset-parola`
+- Ce s-a facut: raspuns identic si aceeasi durata (minim 4 s) pentru orice adresa, cu sau fara cont. Contul doar cu Google afla pe email ca intra prin Google, nu din pagina. Limite atomice pe server: 3 emailuri pe ora pe cont (`limite/reset-{uid}`, sters odata cu contul), 50 pe zi pe site (`limite/resetari`). Trimiterea trece prin `api/_email.js`. In pagina, un singur mesaj; daca serverul da eroare, se foloseste resetarea Firebase (inainte scria „trimis” si la eroare). Protectia Firebase contra ghicirii adreselor era deja pornita. `sw.js` CACHE `panda-v30`.
+- Verificat local: 8 verificari in emulatoarele Firebase, cu Resend simulat; mesajul din pagina. Netestat: un email real, pe Vercel.
+- Fisiere: `panda-site/api/reset-password.js`, `panda-site/api/delete-account.js`, `panda-site/index.html`, `panda-site/sw.js`, `SPRINTS/sprint-telefon-1.md`, `CLAUDE.md`, `LATEST_CHANGES.md`
+- Stare: in `main` (merge 2026-12-23 11:27, live)
+
 ## 2026-12-23 11:19 — Regulile Firestore se publica din script
 - Cine: Claude (laptop), la cererea lui Antonio
 - Branch: `publica-reguli`
