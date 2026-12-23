@@ -21,7 +21,7 @@ Site personal de retete cu umor si sarcasm. Proprietar: Antonio. Acest fisier e 
 2. Orice schimbare in `index.html` → creste versiunea `CACHE` din `sw.js` (`panda-vN` → `panda-vN+1`), altfel vizitatorii cu PWA vad versiunea veche.
 3. Inainte de commit: verifica sintaxa scripturilor inline si a functiilor din `api/` (`node --check`, functiile copiate ca `.mjs`).
 4. Push pe branch → Vercel face preview. URL-ul real e in check-run-ul "Vercel Preview Comments" (`gh api repos/antonionula-cell/bucataria-lui-panda/commits/<sha>/check-runs`). Preview-ul cere login Vercel.
-5. **Merge in `main` doar cu acordul explicit al lui Antonio**, cu `git merge --no-ff`. Push pe `main` = deploy automat in productie.
+5. **Merge in `main` fara sa intrebi** (acord permanent de la Antonio, 2026-12-23), cu `git merge --no-ff`, dupa ce verificarile trec; apoi spune-i ce a intrat si ce a ramas netestat. Push pe `main` = deploy automat in productie.
 6. Dupa deploy, verifica in productie (ex. versiunea din `/sw.js`).
 7. Fara secrete in repo: repo-ul e PUBLIC. Cheile stau doar in Vercel → Environment Variables.
 8. **Orice modificare se noteaza in `LATEST_CHANGES.md`** (radacina repo-ului): intrare noua sus, cu data si ora (ora Romaniei, `TZ=Europe/Bucharest date '+%Y-%m-%d %H:%M'`), cine, branch, ce s-a facut, fisiere, stare. In acelasi commit cu schimbarea. La merge in `main`, actualizeaza "Stare" la intrarea respectiva.
