@@ -17,7 +17,7 @@ Format:
 - Verificat local: 24 teste de calcul, 65/65 reguli, API-urile in emulatoare (Gemini si Resend simulate), fluxul pozei si al jurnalului in browser cu cont simulat, 375px. **Netestat: recunoasterea reala a unei poze de catre Gemini.**
 - La publicare: intai deploy, apoi `node scripts/publica-reguli.mjs`.
 - Fisiere: `panda-site/api/frigider.js`, `panda-site/api/_limite.js`, `panda-site/api/gemini.js`, `panda-site/api/fit-plan.js`, `panda-site/fit/*`, `panda-site/index.html`, `panda-site/sw.js`, `scripts/valori-retete.mjs`, `firestore.rules`, `tests/*`, `SPRINTS/sprint-nutritie.md`, `CLAUDE.md`, `LATEST_CHANGES.md`
-- Stare: pe branch, nu e in `main`; regulile NU sunt publicate
+- Stare: in `main` (merge 2026-12-23 18:17, live); regulile publicate imediat dupa deploy, cu `scripts/publica-reguli.mjs`
 
 ## 2026-12-23 17:43 — Curatenie: Netlify scos complet
 - Cine: Antonio (site-ul de pe Netlify), Claude (laptop) codul
