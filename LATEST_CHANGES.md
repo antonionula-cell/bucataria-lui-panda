@@ -10,7 +10,7 @@ Format:
 - Branch: `publica-reguli`
 - Ce s-a facut: `scripts/publica-reguli.mjs`, adaptat dupa cel de la CeJucam: valideaza regulile la Firebase, le publica si le citeste inapoi, cu login-ul `gcloud` al lui Antonio. Folosit pentru regulile din `securitate-api` (userul nu-si mai poate schimba `aiSearches` si `aiRetete`): publicat ruleset `0c09ce72-3d2e-4765-b6f2-77583f3a316d`. Rollback: `5188d641-e38a-472b-800f-9caf1a26d226`.
 - Fisiere: `scripts/publica-reguli.mjs`, `firestore.rules` (doar comentariul), `CLAUDE.md`, `LATEST_CHANGES.md`
-- Stare: regulile sunt live; scriptul e pe branch, nu e in `main`
+- Stare: in `main`; regulile sunt live
 
 ## 2026-12-23 10:47 — Securitate: /api/notify si /api/gemini inchise
 - Cine: Claude (laptop), la cererea lui Antonio
