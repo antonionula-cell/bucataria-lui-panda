@@ -1,4 +1,5 @@
 import admin from 'firebase-admin';
+import { ADMIN_INBOX, esc, brandStyle, btn, trimiteEmail } from './_email.js';
 
 // Initializeaza Firebase Admin o singura data
 if (!admin.apps.length) {
@@ -88,5 +89,18 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server error' });
   }
 
-  return res.status(200).json({ ok: true, userEmail, timestampDisplay });
+  await trimiteEmail({
+    to: ADMIN_INBOX,
+    subject: `🎋 Propunere noua de reteta!`,
+    html: `<div style="${brandStyle}">
+        <h2 style="color:#4E7C3F">Propunere noua de reteta 🎋</h2>
+        <p><b>De la:</b> ${esc(userEmail)}</p>
+        <p><b>Trimisa la:</b> ${esc(timestampDisplay)}</p>
+        <p><b>Continut:</b></p>
+        <p style="background:#f5f5f5;padding:12px;border-radius:8px">${esc(text.trim().slice(0, 600))}</p>
+        ${btn('Deschide Admin Panel', 'https://bucatarialuipanda.ro')}
+      </div>`
+  });
+
+  return res.status(200).json({ ok: true });
 }

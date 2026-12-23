@@ -3990,7 +3990,7 @@ document.addEventListener('keydown', function(e) {
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, where, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove, increment }
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, where, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
          signOut, onAuthStateChanged, signInWithPopup, GoogleAuthProvider,
@@ -4011,7 +4011,7 @@ const db  = getFirestore(app);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 const ADMIN_EMAIL = 'Antonio.nula@gmail.com';
-const AI_DAILY_LIMIT = 10;
+const AI_DAILY_LIMIT = 10; // doar pentru afisare; limita reala e in api/gemini.js
 
 // ── Erori: vizitatorul vede un mesaj de-al lui Panda, eroarea bruta pleaca pe mail la panda@ ──
 const PANDA_OOPS = 'Ceva s-a stricat in bucatarie. Panda a fost anuntat si cauta vinovatul. Mai incearca in cateva minute.';
@@ -4029,13 +4029,23 @@ function reportError(where, err) {
     } })
   }).catch(() => {});
 }
-// Erorile 429/503 de la /api/gemini sunt deja mesaje de-ale lui Panda (limite, kill switch)
+// Serverul verifica sesiunea si numara limitele; `tip` spune la care se aduna ('cautare' sau 'reteta')
+async function cereGemini(prompt, tip) {
+  const idToken = currentUser ? await currentUser.getIdToken() : null;
+  return fetch('/api/gemini', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, tip, idToken })
+  });
+}
+// Erorile 401/403/429/503 de la /api/gemini sunt deja mesaje pentru user (sesiune, limite, kill switch)
 async function geminiError(resp) {
   const body = await resp.text();
   let msg = body;
   try { msg = JSON.parse(body).error || body; } catch {}
   const err = new Error('HTTP ' + resp.status + ': ' + msg);
-  if (resp.status === 429 || resp.status === 503) err.friendly = msg;
+  if ([401, 403, 429, 503].includes(resp.status)) err.friendly = msg;
+  err.status = resp.status;
   return err;
 }
 
@@ -4294,14 +4304,6 @@ window.submitProposal = async function() {
     if (resp.status === 413) return flash('Pozele sunt prea mari. Scoate cateva.', '#c0392b', 3000);
     if (resp.status === 403) return flash('Verificarea Cloudflare a picat. Mai incearca.', '#c0392b', 3000);
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const { userEmail, timestampDisplay } = await resp.json();
-
-    // Notificare admin
-    fetch('/api/notify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'new_proposal', data: { email: userEmail, text, timestamp: timestampDisplay } })
-    }).catch(() => {});
 
     document.getElementById('pf-text').value = '';
     proposePhotos = [];
@@ -4480,7 +4482,7 @@ async function loadUsers() {
 }
 
 window.resetAiSearches = async function(uid, email) {
-  await updateDoc(doc(db, 'users', uid), { aiSearches: { count: 0, resetAt: null } });
+  await updateDoc(doc(db, 'users', uid), { aiSearches: { count: 0, resetAt: null }, aiRetete: { count: 0, resetAt: null } });
   showToast(`🔄 AI searches resetate pentru ${email}`, 'bamboo');
   loadUsers();
 };
@@ -4707,19 +4709,12 @@ async function ensureUserDoc(user) {
       createdAt: new Date().toISOString(),
       read: false
     });
-    const provider = user.providerData?.[0]?.providerId || 'email';
-    // Notificare admin
-    fetch('/api/notify', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'new_user', data: { email: user.email, createdAt: new Date().toLocaleString('ro-RO'), provider } })
-    }).catch(() => {});
-    // Welcome email catre user (doar daca nu e Google — Google nu trimite email de verificare)
-    if (provider !== 'google.com') {
-      fetch('/api/notify', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'welcome_user', data: { email: user.email } })
-      }).catch(() => {});
-    }
+    // Emailurile (admin + bun venit) le trimite serverul, pe adresa din sesiune.
+    // keepalive: cererea supravietuieste intoarcerii la /fit
+    user.getIdToken().then(idToken => fetch('/api/notify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ type: 'new_user', idToken })
+    })).catch(() => {});
   } else {
     // Verifica daca e admin din Firestore
     const data = snap.data();
@@ -4789,29 +4784,6 @@ window.toggleSaveRecipe = async function(recipeId, event) {
   btn.title = savedRecipes.has(recipeId) ? 'Sterge din salvate' : 'Salveaza reteta';
   applyFilters();
 };
-
-// ── Rate limit AI per user ──
-async function checkAndIncrementAiSearch() {
-  if (!currentUser) return { allowed: false, remaining: 0 };
-  const ref = doc(db, 'users', currentUser.uid);
-  const snap = await getDoc(ref);
-  const data = snap.data() || {};
-  const searches = data.aiSearches || { count: 0, resetAt: null };
-  const now = new Date();
-  const resetAt = searches.resetAt ? new Date(searches.resetAt) : null;
-
-  if (!resetAt || now > resetAt) {
-    const newReset = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
-    await updateDoc(ref, { aiSearches: { count: 1, resetAt: newReset }, totalSearches: increment(1) });
-    return { allowed: true, remaining: AI_DAILY_LIMIT - 1 };
-  }
-  if (searches.count >= AI_DAILY_LIMIT) {
-    const hoursLeft = Math.ceil((new Date(searches.resetAt) - now) / 3600000);
-    return { allowed: false, remaining: 0, hoursLeft };
-  }
-  await updateDoc(ref, { 'aiSearches.count': searches.count + 1, totalSearches: increment(1) });
-  return { allowed: true, remaining: AI_DAILY_LIMIT - searches.count - 1 };
-}
 
 window.getAiSearchesData = async function() {
   if (!currentUser) return null;
@@ -5193,11 +5165,7 @@ Returneaza DOAR JSON-ul, nimic altceva.`;
         if (btn) btn.textContent = _retryMsgs[attempt - 1];
         await _sleep(_retryDelays[attempt - 1]);
       }
-      resp = await fetch('/api/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt })
-      });
+      resp = await cereGemini(prompt, 'reteta');
       if (resp.ok) break;
       lastErr = await geminiError(resp);
       if (resp.status !== 503 && resp.status !== 529) break; // eroare permanenta, nu retry
@@ -5758,7 +5726,7 @@ Returneaza DOAR JSON-ul.`;
 
   showToast('⏳ Panda genereaza reteta din propunere...', '');
   try {
-    const resp = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+    const resp = await cereGemini(prompt, 'reteta');
     if (!resp.ok) throw await geminiError(resp);
     const data = await resp.json();
     const cleaned = (data.text || '').replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
@@ -6167,18 +6135,6 @@ window.searchRecipes = async function() {
     return;
   }
 
-  const rateCheck = await checkAndIncrementAiSearch();
-  if (!rateCheck.allowed) {
-    document.getElementById('chef-results').style.display = 'block';
-    document.getElementById('chef-loading').style.display = 'none';
-    document.getElementById('results-list').innerHTML = `
-      <div class="chef-error">
-        <div class="chef-error-txt">Panda e obosit. Revino maine.</div>
-        <div class="chef-error-sub">Ai folosit toate cele ${AI_DAILY_LIMIT} cautari de azi. Limita se reseteaza in ~${rateCheck.hoursLeft || 24} ore.</div>
-      </div>`;
-    return;
-  }
-
   const btn = document.getElementById('chef-btn');
   const loading = document.getElementById('chef-loading');
   const results = document.getElementById('chef-results');
@@ -6251,11 +6207,7 @@ Exemplu format JSON:
 Returneaza DOAR JSON-ul, nimic altceva.`;
 
   try {
-    const response = await fetch('/api/gemini', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt })
-    });
+    const response = await cereGemini(prompt, 'cautare');
 
     if (!response.ok) throw await geminiError(response);
     const data = await response.json();
@@ -6311,7 +6263,7 @@ Returneaza DOAR JSON-ul, nimic altceva.`;
     if (!e.friendly) reportError('Cautare retete', e);
     resultsList.innerHTML = `
       <div class="chef-error">
-        <div class="chef-error-txt">Panda s-a incurcat in bambus</div>
+        <div class="chef-error-txt">${e.status === 429 ? 'Panda e obosit. Ia o pauza.' : 'Panda s-a incurcat in bambus'}</div>
         <div class="chef-error-sub">${escHtml(e.friendly || PANDA_OOPS)}</div>
       </div>
     `;
@@ -7318,7 +7270,7 @@ var LEGAL_CONTENT = {
       <h3>2. Ce date prelucram</h3>
       <ul>
         <li><strong>Contul</strong> — emailul, numele tau de pe site (scris de tine sau dat de Panda la "Sunt lenes"), numele din contul Google daca intri cu Google, data crearii contului, metoda de logare si avatarul ales. Parola o pastreaza Firebase Auth doar criptata; noi nu o vedem niciodata.</li>
-        <li><strong>Ce faci in cont</strong> — retetele salvate, retetele AI salvate si numarul de cautari AI (pentru limita de cautari).</li>
+        <li><strong>Ce faci in cont</strong> — retetele salvate, retetele AI salvate si numarul de cautari si de retete AI complete (pentru limitele zilnice).</li>
         <li><strong>Cautarile AI</strong> — ingredientele si preparatul pe care le scrii in "Hai sa gatim cu ce avem" sunt trimise la Google Gemini ca sa genereze retete. Emailul tau nu este trimis la Gemini. Nu scrie date personale in aceste campuri.</li>
         <li><strong>Propunerile de retete</strong> — textul si pozele trimise, data si, daca esti logat, emailul si ID-ul contului. La fel pentru retetele AI propuse pentru site.</li>
         <li><strong>Ce apare public</strong> — cand o reteta propusa de tine e publicata, pe ea apare numele tau de pe site, daca nu ai bifat "Publica anonim". Langa nume, in datele retetei, sta si ID-ul contului, ca sa putem scoate numele cand iti stergi contul. Emailul nu apare niciodata public.</li>

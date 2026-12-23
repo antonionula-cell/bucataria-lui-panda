@@ -1,5 +1,5 @@
 // 🐼 Bucataria lui Panda — Service Worker
-const CACHE = 'panda-v28';
+const CACHE = 'panda-v29';
 const STATIC = [
   '/',
   '/index.html',
