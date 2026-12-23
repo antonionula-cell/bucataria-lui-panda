@@ -5,6 +5,15 @@ Jurnalul tuturor modificarilor din repo. Cea mai noua intrare sta sus. Ora e ora
 Format:
 
 ```
+## 2026-12-23 10:47 — Securitate: /api/notify si /api/gemini inchise
+- Cine: Claude (laptop), la cererea lui Antonio
+- Branch: `securitate-api`
+- Ce s-a facut: **notify**: oricine putea trimite emailuri de pe `panda@` catre orice adresa, inclusiv sablonul nefolosit `reset_password`, cu link ales de el (phishing). Sters sablonul; `new_user` cere sesiune Firebase, trimite adminului si (la conturile cu parola) bun venit, pe emailul din sesiune, o singura data (`emailTrimis` pe `notifications/{uid}_reg`); `site_error` merge fara login, doar la admin, cel mult 40 pe zi (`limite/erori`); emailul de propunere pleaca din `propose.js`, dupa Turnstile, cu textul scapat. Trimiterea comuna e in `api/_email.js`. **gemini**: cere cont cu email verificat; limitele se numara atomic pe server (10 cautari + 20 de retete complete pe 24h pe cont, 200 de cereri pe zi pe site; esecurile Gemini nu se numara la cont). Regulile Firestore blocheaza `aiSearches` si `aiRetete` pentru user. Butonul admin „Reset AI” le reseteaza pe ambele. Politica: mentionat si contorul de retete. Bifate in sprinturi si sarcinile rezolvate din octombrie. `sw.js` CACHE `panda-v29`.
+- Verificat local: 26 de verificari pe functiile compilate CommonJS, in emulatoarele Firebase, cu Gemini si Resend simulate; reguli 64/64; pagina se incarca fara erori. Netestat: cu un cont real, pe Vercel.
+- **Ordinea la publicare: intai merge + deploy, apoi `firestore.rules` in consola.** Invers, cautarea AI din versiunea veche a site-ului se opreste.
+- Fisiere: `panda-site/api/_email.js`, `panda-site/api/notify.js`, `panda-site/api/gemini.js`, `panda-site/api/propose.js`, `panda-site/index.html`, `panda-site/sw.js`, `firestore.rules`, `tests/firestore-rules/rules.test.mjs`, `SPRINTS/*`, `CLAUDE.md`, `LATEST_CHANGES.md`
+- Stare: in `main` (merge 2026-12-23 10:53, live); regulile NU sunt publicate inca
+
 ## 2026-11-14 23:36 — Fix 2: API-urile Panda Fit merg in productie
 - Cine: Claude (laptop), la cererea lui Antonio
 - Branch: `fix-fit-api-2`
