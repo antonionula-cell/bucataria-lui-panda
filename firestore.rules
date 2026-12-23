@@ -1,6 +1,6 @@
 rules_version = '2';
 // Regulile Firestore ale site-ului. Se publica manual (consola Firebase → Firestore → Rules,
-// sau `firebase deploy --only firestore:rules`). Functiile din panda-site/api/ folosesc
+// sau `node scripts/publica-reguli.mjs`). Functiile din panda-site/api/ folosesc
 // Firebase Admin, care trece peste aceste reguli.
 service cloud.firestore {
   match /databases/{database}/documents {
